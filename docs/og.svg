@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" font-family="Inter,system-ui,sans-serif">
+<rect width="1200" height="630" fill="#16283d"/>
+<circle cx="965" cy="250" r="150" fill="none" stroke="#35506e" stroke-width="6"/>
+<g stroke="#f2a541" stroke-width="7"><path d="M965 112v24M1103 250h-24M965 388v-24M827 250h24"/></g>
+<path d="M965 250 L1040 175" stroke="#e4572e" stroke-width="12" stroke-linecap="round"/>
+<circle cx="965" cy="250" r="15" fill="#f2a541"/>
+<text x="80" y="150" font-size="30" font-weight="700" fill="#f2a541" letter-spacing="4">FRESHNESS CLOCK</text>
+<text x="80" y="235" font-size="72" font-weight="800" fill="#f4efe4">Fresh in minutes,</text>
+<text x="80" y="320" font-size="72" font-weight="800" fill="#f4efe4">not tomorrow.</text>
+<text x="80" y="395" font-size="30" fill="#c8d3df">CDC change feed → micro-batch upserts → target table</text>
+<text x="80" y="510" font-size="28" fill="#f2a541">93 events · 10 batches · ~3 min lag · replay applies 0</text>
+<text x="80" y="565" font-size="24" fill="#8fa5ba">Near Real-Time Data Pipeline · Jaikishan Bagul · no paid key</text>
+</svg>

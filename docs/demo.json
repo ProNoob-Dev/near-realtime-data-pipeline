@@ -1,0 +1,345 @@
+{
+  "events_total": 93,
+  "batches": 10,
+  "batch_size": 10,
+  "orders_in_target": 57,
+  "revenue_inr": 533848,
+  "deletes_applied": 3,
+  "schema_v1_events": 75,
+  "schema_v2_events": 18,
+  "avg_lag_minutes": 3.0,
+  "replay_applied": 0,
+  "replay_skipped": 3,
+  "timeline": [
+    {
+      "batch": 1,
+      "events": 10,
+      "lag_minutes": 3,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 10,
+      "updates": 0,
+      "deletes": 0,
+      "schema_v1": 10,
+      "schema_v2": 0
+    },
+    {
+      "batch": 2,
+      "events": 10,
+      "lag_minutes": 4,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 10,
+      "updates": 0,
+      "deletes": 0,
+      "schema_v1": 10,
+      "schema_v2": 0
+    },
+    {
+      "batch": 3,
+      "events": 10,
+      "lag_minutes": 2,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 10,
+      "updates": 0,
+      "deletes": 0,
+      "schema_v1": 10,
+      "schema_v2": 0
+    },
+    {
+      "batch": 4,
+      "events": 10,
+      "lag_minutes": 3,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 10,
+      "updates": 0,
+      "deletes": 0,
+      "schema_v1": 10,
+      "schema_v2": 0
+    },
+    {
+      "batch": 5,
+      "events": 10,
+      "lag_minutes": 4,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 10,
+      "updates": 0,
+      "deletes": 0,
+      "schema_v1": 10,
+      "schema_v2": 0
+    },
+    {
+      "batch": 6,
+      "events": 10,
+      "lag_minutes": 2,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 10,
+      "updates": 0,
+      "deletes": 0,
+      "schema_v1": 10,
+      "schema_v2": 0
+    },
+    {
+      "batch": 7,
+      "events": 10,
+      "lag_minutes": 3,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 0,
+      "updates": 10,
+      "deletes": 0,
+      "schema_v1": 10,
+      "schema_v2": 0
+    },
+    {
+      "batch": 8,
+      "events": 10,
+      "lag_minutes": 4,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 0,
+      "updates": 10,
+      "deletes": 0,
+      "schema_v1": 5,
+      "schema_v2": 5
+    },
+    {
+      "batch": 9,
+      "events": 10,
+      "lag_minutes": 2,
+      "batch_events": 10,
+      "applied": 10,
+      "skipped_replay": 0,
+      "inserts": 0,
+      "updates": 10,
+      "deletes": 0,
+      "schema_v1": 0,
+      "schema_v2": 10
+    },
+    {
+      "batch": 10,
+      "events": 3,
+      "lag_minutes": 3,
+      "batch_events": 3,
+      "applied": 3,
+      "skipped_replay": 0,
+      "inserts": 0,
+      "updates": 0,
+      "deletes": 3,
+      "schema_v1": 0,
+      "schema_v2": 3
+    }
+  ],
+  "dashboard": {
+    "refresh_minutes": 5,
+    "revenue_inr": 533848,
+    "orders": 52,
+    "units_sold": 1050,
+    "avg_order_inr": 10266,
+    "top_products": [
+      {
+        "name": "Cotton Towel",
+        "orders": 14,
+        "revenue_inr": 123936,
+        "units": 294
+      },
+      {
+        "name": "Bagasse Plate",
+        "orders": 10,
+        "revenue_inr": 118140,
+        "units": 142
+      },
+      {
+        "name": "Jute Bag",
+        "orders": 13,
+        "revenue_inr": 118137,
+        "units": 307
+      },
+      {
+        "name": "Bedsheet Set",
+        "orders": 8,
+        "revenue_inr": 98492,
+        "units": 208
+      },
+      {
+        "name": "Kitchen Apron",
+        "orders": 7,
+        "revenue_inr": 75143,
+        "units": 99
+      }
+    ],
+    "revenue_by_city": [
+      {
+        "name": "Hyderabad",
+        "orders": 10,
+        "revenue_inr": 101740,
+        "units": 243
+      },
+      {
+        "name": "Bengaluru",
+        "orders": 9,
+        "revenue_inr": 95441,
+        "units": 143
+      },
+      {
+        "name": "Chennai",
+        "orders": 7,
+        "revenue_inr": 95343,
+        "units": 153
+      },
+      {
+        "name": "Delhi",
+        "orders": 8,
+        "revenue_inr": 86392,
+        "units": 126
+      },
+      {
+        "name": "Mumbai",
+        "orders": 9,
+        "revenue_inr": 80591,
+        "units": 123
+      },
+      {
+        "name": "Pune",
+        "orders": 9,
+        "revenue_inr": 74341,
+        "units": 262
+      }
+    ],
+    "revenue_by_channel": [
+      {
+        "name": "unknown",
+        "orders": 40,
+        "revenue_inr": 427010,
+        "units": 822
+      },
+      {
+        "name": "web",
+        "orders": 5,
+        "revenue_inr": 59145,
+        "units": 63
+      },
+      {
+        "name": "store",
+        "orders": 5,
+        "revenue_inr": 24445,
+        "units": 122
+      },
+      {
+        "name": "app",
+        "orders": 2,
+        "revenue_inr": 23248,
+        "units": 43
+      }
+    ]
+  },
+  "sample_rows": [
+    {
+      "order_id": 1,
+      "city": "Bengaluru",
+      "product": "Jute Bag",
+      "qty": 26,
+      "amount_inr": 17149,
+      "status": "delivered",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1061
+    },
+    {
+      "order_id": 2,
+      "city": "Pune",
+      "product": "Cotton Towel",
+      "qty": 35,
+      "amount_inr": 2899,
+      "status": "placed",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1002
+    },
+    {
+      "order_id": 3,
+      "city": "Bengaluru",
+      "product": "Bagasse Plate",
+      "qty": 4,
+      "amount_inr": 13449,
+      "status": "packed",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1062
+    },
+    {
+      "order_id": 4,
+      "city": "Mumbai",
+      "product": "Cotton Towel",
+      "qty": 6,
+      "amount_inr": 11599,
+      "status": "placed",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1004
+    },
+    {
+      "order_id": 6,
+      "city": "Hyderabad",
+      "product": "Kitchen Apron",
+      "qty": 4,
+      "amount_inr": 14949,
+      "status": "placed",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1006
+    },
+    {
+      "order_id": 7,
+      "city": "Pune",
+      "product": "Jute Bag",
+      "qty": 38,
+      "amount_inr": 2049,
+      "status": "delivered",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1064
+    },
+    {
+      "order_id": 8,
+      "city": "Hyderabad",
+      "product": "Bagasse Plate",
+      "qty": 26,
+      "amount_inr": 1749,
+      "status": "placed",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1008
+    },
+    {
+      "order_id": 9,
+      "city": "Mumbai",
+      "product": "Cotton Towel",
+      "qty": 36,
+      "amount_inr": 3899,
+      "status": "shipped",
+      "discount_pct": 0,
+      "channel": "unknown",
+      "last_lsn": 1065
+    }
+  ],
+  "status_counts": {
+    "cancelled": 5,
+    "delivered": 9,
+    "packed": 5,
+    "placed": 29,
+    "shipped": 9
+  }
+}

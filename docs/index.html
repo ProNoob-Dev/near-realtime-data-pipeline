@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales Dashboard, Fresh Every 5 Minutes — Near Real-Time Pipeline</title>
+<meta name="description" content="CDC-style change feed, micro-batch upserts every few minutes, idempotent loads and schema evolution. Data stays minutes fresh instead of a nightly batch. No paid key.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sales Dashboard, Fresh Every 5 Minutes">
+<meta property="og:description" content="A sales dashboard that refreshes every 5 minutes: CDC sales changes, micro-batch upserts, revenue, orders and top products, safe to re-run.">
+<meta property="og:url" content="https://pronoob-dev.github.io/near-realtime-data-pipeline/">
+<meta property="og:image" content="https://pronoob-dev.github.io/near-realtime-data-pipeline/og.svg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Freshness clock showing data 3 minutes behind live, CDC feed to micro-batch to target table">
+<meta name="theme-color" content="#16283d">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sales Dashboard, Fresh Every 5 Minutes">
+<meta name="twitter:description" content="CDC feed to micro-batch upserts. Fresh in minutes, safe to re-run.">
+<meta name="twitter:image" content="https://pronoob-dev.github.io/near-realtime-data-pipeline/og.svg">
+<style>
+:root{--bg:#f7f3ea;--card:#fffdf7;--ink:#17202b;--muted:#5d6a76;--navy:#16283d;--coral:#e4572e;--teal:#0b7a6e;--line:#e2d9c8;--amber:#f2a541}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#f4efe4;padding:46px 0 38px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+h1{margin:0 0 12px;font-size:36px;letter-spacing:-.02em;line-height:1.12;max-width:720px}
+header p{color:#c8d3df;max-width:700px;line-height:1.6;margin:0;font-size:16px}
+.badges{margin-top:18px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{border:1px solid #35506e;padding:5px 10px;font-size:12px;color:#d7e3ef}
+main{padding:30px 0 60px}
+h2{font-size:20px;margin:38px 0 8px;letter-spacing:-.01em}
+.lede{color:var(--muted);line-height:1.6;max-width:760px;margin:0 0 16px}
+.clock-row{display:grid;grid-template-columns:300px 1fr;gap:16px;margin-top:8px}
+@media(max-width:760px){.clock-row{grid-template-columns:1fr}h1{font-size:29px}}
+.clock{background:var(--navy);color:#fff;padding:24px;text-align:center}
+.clock .big{font-size:64px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.clock .unit{color:var(--amber);font-weight:700}
+.clock p{color:#c8d3df;font-size:13px;line-height:1.55;margin:12px 0 0}
+.tick{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--coral);margin-right:8px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);padding:18px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-2px);border-color:var(--amber)}
+.card .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.card .value{font-size:30px;font-weight:750;margin-top:6px}
+.card p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:8px 0 0}
+.flow{display:flex;align-items:stretch;margin-top:6px}
+.step{flex:1;background:var(--card);border:1px solid var(--line);padding:14px 16px;font-size:14px;transition:border-color .35s,transform .35s}
+.step b{color:var(--coral);display:block;margin-bottom:5px}
+.step span{color:var(--muted);line-height:1.5;display:block;font-size:13px}
+.step.active{border-color:var(--coral);transform:translateY(-3px)}
+.arrow{position:relative;align-self:center;flex:none;width:34px;height:3px;margin:0 4px;background:repeating-linear-gradient(90deg,var(--coral) 0 6px,transparent 6px 12px);animation:dash 1s linear infinite}
+.arrow i{position:absolute;top:-3.5px;left:0;width:10px;height:10px;border-radius:50%;background:var(--coral);animation:travel 1.6s linear infinite}
+@keyframes dash{to{background-position:12px 0}}@keyframes travel{to{left:calc(100% - 10px)}}
+@media(max-width:760px){.flow{flex-wrap:wrap}.step{flex:1 1 42%}.arrow{display:none}}
+button{background:var(--coral);color:#fff;border:0;padding:12px 22px;font-weight:650;font-size:15px;cursor:pointer;transition:transform .15s}
+button:hover{transform:translateY(-1px)}button:active{transform:translateY(1px)}
+.timeline{display:flex;gap:6px;align-items:flex-end;height:150px;margin-top:18px;border-bottom:2px solid var(--line);padding:0 2px}
+.batch{flex:1;background:var(--teal);min-height:14px;position:relative;opacity:.25;transition:opacity .4s,height .6s}
+.batch.on{opacity:1}
+.batch small{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:11px;white-space:nowrap}
+.batch em{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap}
+#batch-note{margin-top:36px;color:var(--muted);line-height:1.6;min-height:26px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dag{display:flex;flex-wrap:wrap;gap:0;align-items:center}
+.task{background:var(--card);border:1.5px solid var(--navy);padding:10px 14px;font-size:13.5px;font-weight:600}
+.task small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.dag .arrow{background:repeating-linear-gradient(90deg,var(--navy) 0 6px,transparent 6px 12px)}
+.dag .arrow i{background:var(--navy)}
+code{background:#efe7d6;padding:2px 6px;font-size:13px}
+pre{background:var(--navy);color:#e8eef5;padding:18px;overflow:auto;line-height:1.6;font-size:13.5px}
+footer{color:var(--muted);font-size:13px;padding:0 0 44px;line-height:1.6}
+#kpis{grid-template-columns:1fr 1fr}
+@media(max-width:520px){#kpis{grid-template-columns:1fr}}
+header .wrap{animation:rise .7s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.dial{margin:6px auto 2px;display:block}
+#hand{transform-origin:60px 60px;transition:transform .8s cubic-bezier(.34,1.4,.64,1)}
+.scale{margin-top:18px;text-align:left;font-size:11px;color:#c8d3df}
+.scale .bar{height:8px;background:#243b56;margin:5px 0 10px;position:relative}
+.scale .fill{position:absolute;inset:0 auto 0 0;background:var(--amber);transition:width .8s}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.compare .card .value{font-size:26px}.compare .pick{border:2px solid var(--coral)}
+.compare .tag{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--coral)}
+.journey{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.jstep{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);padding:14px}
+.jstep>b{display:block;margin-bottom:5px}.jstep span{color:var(--muted);font-size:13px;line-height:1.55}
+.lsn{display:inline-block;background:#efe7d6;padding:2px 8px;font-size:12px;font-weight:700;margin-bottom:8px}
+.pill{padding:3px 10px;font-size:12px;font-weight:650;border:1px solid var(--line);white-space:nowrap}
+.pill.delivered{background:#e3f2ee;color:#0b5c52}.pill.shipped{background:#fdf0dc;color:#8a5a12}
+.pill.cancelled{background:#fbe7e0;color:#9c3a1c}.pill.placed,.pill.packed{background:#eef1f4;color:#42505c}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Sales dashboard, fresh every 5 minutes.</h1>
+<p>Manager ko kal ka number nahi chahiye. Every sale change is captured, applied in a small batch every 5 minutes, and the dashboard updates: revenue, orders, top products. Safe to re-run when something fails.</p>
+<div class="badges"><span class="badge">CDC change feed</span><span class="badge">Micro-batch upserts</span><span class="badge">Idempotent loads</span><span class="badge">Schema evolution</span><span class="badge">No paid key</span></div>
+</div></header>
+<main class="wrap">
+
+<h2>What is this? Kya chal raha hai?</h2>
+<p class="lede">Imagine an orders table. New orders arrive, statuses change from placed to shipped, a few test orders get deleted. A nightly batch would show all this tomorrow. This pipeline instead reads each change from a CDC-style feed (the same idea Debezium uses on a database log), groups changes into micro-batches, and upserts them into the target table. Upsert means: insert if new, update if already there. Nothing is reloaded from scratch.</p>
+
+<div class="clock-row">
+  <div class="clock">
+    <div><span class="tick"></span><span class="unit">FRESHNESS CLOCK</span></div>
+    <svg class="dial" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Clock dial showing how many minutes the data is behind live">
+      <circle cx="60" cy="60" r="54" fill="none" stroke="#35506e" stroke-width="3"/>
+      <g stroke="#f2a541" stroke-width="3"><path d="M60 10v9M110 60h-9M60 110v-9M10 60h9"/></g>
+      <g id="hand"><path d="M60 60 L60 22" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/></g>
+      <circle cx="60" cy="60" r="6" fill="#f2a541"/>
+    </svg>
+    <div class="big" id="lag">3.0</div>
+    <div class="unit">minutes behind live</div>
+    <p>Average lag across all micro-batches in this run. A change waits for the next batch, then applies in about a minute. Press replay below and watch the hand move batch by batch.</p>
+    <div class="scale">Nightly batch: up to 24 hours stale<div class="bar"><div class="fill" style="width:100%"></div></div>
+    This pipeline: ~3 minutes stale<div class="bar"><div class="fill" id="scale-fill" style="width:6%"></div></div></div>
+  </div>
+  <div class="grid" id="kpis"></div>
+</div>
+
+<h2>The sales dashboard (refreshes every 5 minutes)</h2>
+<p class="lede">This is what the manager sees. Numbers below come from the target table after the last micro-batch, cancelled orders excluded. Top product right now: <b id="d-top">-</b>.</p>
+<div class="grid" id="dash-kpis"></div>
+<h3 style="margin:22px 0 8px">Top products by revenue</h3><div id="dash-products"></div>
+<h3 style="margin:22px 0 8px">Revenue by city</h3><div id="dash-cities"></div>
+
+<h2>Why not nightly? Why not full streaming?</h2>
+<p class="lede">Freshness is a trade-off. This project picks the middle on purpose: minutes-fresh reporting without running a streaming platform all day.</p>
+<div class="compare">
+  <div class="card"><div class="label">Nightly batch</div><div class="value">~24 hours</div><p>Simple and cheap, but a morning report misses everything that changed yesterday afternoon. Good for finance close, bad for operations.</p></div>
+  <div class="card pick"><div class="tag">THIS PROJECT</div><div class="label">Micro-batch (near real-time)</div><div class="value">~3 minutes</div><p>Changes collect for a few minutes, then apply together. Easy to retry, easy to backfill, fresh enough for almost every report.</p></div>
+  <div class="card"><div class="label">True streaming</div><div class="value">~seconds</div><p>Every event processed the instant it lands. Needed for fraud checks and live pricing, but much more to run, monitor and pay for.</p></div>
+</div>
+
+<h2>One order, start to finish</h2>
+<p class="lede">A real row from this run, so the flow is not abstract. Order #1 is a Jute Bag order from Bengaluru.</p>
+<div class="journey">
+  <div class="jstep"><span class="lsn">LSN 1001 · create</span><b>09:00 — order placed</b><span>26 Jute Bags, ₹17,149, status <b>placed</b>. The CDC feed records it as event 1001, schema v1 (no channel column yet).</span></div>
+  <div class="jstep"><span class="lsn">Batch 1</span><b>Minutes later — upsert</b><span>The next micro-batch inserts order #1 into the target table. Missing v2 columns get defaults: discount 0%, channel unknown.</span></div>
+  <div class="jstep"><span class="lsn">LSN 1061 · update</span><b>09:15 — delivered</b><span>Status changes to <b>delivered</b>. Same order id, so the upsert updates the row in place. Still one row, never a duplicate.</span></div>
+  <div class="jstep"><span class="lsn">Replay test</span><b>Batch re-run — nothing breaks</b><span>If that batch runs again after a failure, its LSNs are already applied, so it changes 0 rows. Safe retries, by design.</span></div>
+</div>
+
+<h2>How a change travels</h2>
+<p class="lede">Four steps, on repeat every few minutes. Watch the dots: that is one order change moving from source to report.</p>
+<div class="flow" id="flow">
+  <div class="step"><b>1. Source orders</b><span>Orders are created, updated and deleted in the source system all day.</span></div><div class="arrow"><i></i></div>
+  <div class="step"><b>2. CDC feed</b><span>Each change becomes an event with a sequence number (LSN), in exact order.</span></div><div class="arrow"><i></i></div>
+  <div class="step"><b>3. Micro-batch</b><span>Events collect for a few minutes, then apply together as one batch.</span></div><div class="arrow"><i></i></div>
+  <div class="step"><b>4. Target table</b><span>Upserts land here. Reports read this table, minutes fresh.</span></div>
+</div>
+
+<h2>Replay the micro-batches</h2>
+<p class="lede">This run applied <b id="ev-total">93</b> change events in <b id="b-total">10</b> batches. Press replay and watch each batch land. Bar height is events in the batch; the number on top is that batch's freshness lag.</p>
+<button id="replay">Replay batches</button>
+<div class="timeline" id="timeline"></div>
+<p id="batch-note" aria-live="polite">Batches appear here as they apply.</p>
+
+<h2>The three ideas that make it safe</h2>
+<div class="grid">
+  <div class="card"><div class="label">Incremental upsert</div><div class="value" id="c-orders">57 orders</div><p>60 orders created, 30 status updates, 3 deletes. Updates changed rows in place instead of duplicating them, so the target holds exactly 57 live orders.</p></div>
+  <div class="card"><div class="label">Idempotent loads</div><div class="value">0 on replay</div><p>The last batch was deliberately applied twice, like a retry after a failure. The pipeline remembered the last LSN, so the replay applied 0 events. Re-runs and backfills are safe.</p></div>
+  <div class="card"><div class="label">Schema evolution</div><div class="value">v1 + v2</div><p>Midway, the source added <code>discount_pct</code> and <code>channel</code> columns. Old events without them got defaults instead of breaking the load. <span id="c-schema"></span></p></div>
+</div>
+
+<h2>What the target table looks like</h2>
+<p class="lede">First rows after all batches applied. Revenue across live orders: <b id="c-revenue"></b>. Rows that arrived before the schema change show the default channel until an update fills it in.</p>
+<div style="overflow:auto"><table id="rows"><caption style="text-align:left;padding:10px 12px;color:var(--muted);font-size:13px">First 8 live orders in the target table after all 10 micro-batches</caption><thead><tr><th>Order</th><th>City</th><th>Product</th><th>Qty</th><th>Amount</th><th>Status</th><th>Discount</th><th>Channel</th></tr></thead><tbody></tbody></table></div>
+
+<h2>The schedule (Airflow-style DAG)</h2>
+<p class="lede">In production an Airflow DAG runs this every 5 minutes. Here the same shape runs on GitHub Actions, and the DAG file is in the repo at <code>dags/near_realtime_dag.py</code>.</p>
+<div class="dag">
+  <div class="task">read_cdc_events<small>since last LSN</small></div><div class="arrow"><i></i></div>
+  <div class="task">apply_micro_batch<small>upserts + deletes</small></div><div class="arrow"><i></i></div>
+  <div class="task">check_freshness<small>lag under 5 min</small></div><div class="arrow"><i></i></div>
+  <div class="task">publish_metrics<small>demo.json refresh</small></div>
+</div>
+
+<h2>Run it yourself</h2>
+<pre>git clone https://github.com/ProNoob-Dev/near-realtime-data-pipeline
+cd near-realtime-data-pipeline
+pip install -r requirements.txt -r requirements-dev.txt
+python -m app.pipeline     # replay the CDC feed, write demo data
+pytest -q                  # upsert, idempotency, schema tests
+uvicorn app.api:app        # optional local API: /freshness /orders</pre>
+<p class="lede">Python and SQLite keep it runnable anywhere with no account and no paid key. FastAPI is only the optional serving layer; Redis can cache the freshness endpoint locally via <code>REDIS_URL</code>, and the demo page needs neither.</p>
+</main>
+<footer class="wrap">Built by Jaikishan Bagul. Demo data is simulated and deterministic; the pipeline logic (CDC ordering, upserts, idempotency, schema defaults) is the real thing. Scheduled refresh commits come from the GitHub Actions bot.</footer>
+<script>
+const inr = n => "₹" + n.toLocaleString("en-IN");
+fetch("demo.json").then(r => r.json()).then(d => {
+  document.getElementById("lag").textContent = d.avg_lag_minutes.toFixed(1);
+  document.getElementById("hand").style.transform = `rotate(${d.avg_lag_minutes * 30}deg)`;
+  document.getElementById("ev-total").textContent = d.events_total;
+  document.getElementById("b-total").textContent = d.batches;
+  document.getElementById("c-orders").textContent = d.orders_in_target + " orders";
+  document.getElementById("c-revenue").textContent = inr(d.revenue_inr);
+  document.getElementById("c-schema").textContent =
+    d.schema_v1_events + " events arrived as v1, " + d.schema_v2_events + " as v2.";
+  const kpis = [
+    ["Change events", d.events_total, "Creates, updates and deletes captured from the feed, in LSN order."],
+    ["Micro-batches", d.batches, "Small batches of " + d.batch_size + " events, applied one after another."],
+    ["Orders in target", d.orders_in_target, "After " + d.deletes_applied + " deletes. No duplicates from updates."],
+    ["Replay applied", d.replay_applied, "Last batch re-applied on purpose. Idempotency held."],
+  ];
+  document.getElementById("kpis").innerHTML = kpis.map(k =>
+    `<div class="card"><div class="label">${k[0]}</div><div class="value">${k[1]}</div><p>${k[2]}</p></div>`).join("");
+  const tl = document.getElementById("timeline");
+  tl.innerHTML = d.timeline.map(t =>
+    `<div class="batch" style="height:${30 + t.events * 9}px"><em>${t.lag_minutes} min</em><small>B${t.batch}</small></div>`).join("");
+  const note = document.getElementById("batch-note");
+  const bars = [...tl.children];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function replay() {
+    bars.forEach(b => b.classList.remove("on"));
+    d.timeline.forEach((t, i) => {
+      const show = () => {
+        bars[i].classList.add("on");
+        document.getElementById("lag").textContent = t.lag_minutes.toFixed(1);
+        document.getElementById("hand").style.transform = `rotate(${t.lag_minutes * 30}deg)`;
+        document.getElementById("scale-fill").style.width = (t.lag_minutes * 2) + "%";
+        note.textContent = `Batch ${t.batch}: ${t.events} events applied ` +
+          `(${t.inserts} inserts, ${t.updates} updates, ${t.deletes} deletes), ` +
+          `freshness lag ${t.lag_minutes} minutes.`;
+        if (i === d.timeline.length - 1) {
+          note.textContent += ` Done. Replaying this batch again would apply ${d.replay_applied} events.`;
+          setTimeout(() => { document.getElementById("lag").textContent = d.avg_lag_minutes.toFixed(1);
+            document.getElementById("hand").style.transform = `rotate(${d.avg_lag_minutes * 30}deg)`; }, 900);
+        }
+      };
+      reduced ? show() : setTimeout(show, 450 * (i + 1));
+    });
+  }
+  document.getElementById("replay").addEventListener("click", replay);
+  replay();
+  document.querySelector("#rows tbody").innerHTML = d.sample_rows.map(r =>
+    `<tr><td>#${r.order_id}</td><td>${r.city}</td><td>${r.product}</td><td>${r.qty}</td>` +
+    `<td>${inr(r.amount_inr)}</td><td><span class="pill ${r.status}">${r.status}</span></td><td>${r.discount_pct}%</td><td>${r.channel}</td></tr>`).join("");
+  // Highlight flow steps in sequence.
+  const steps = [...document.querySelectorAll("#flow .step")];
+  if (!reduced) { let i = 0; setInterval(() => {
+    steps.forEach(s => s.classList.remove("active"));
+    steps[i % steps.length].classList.add("active"); i++;
+  }, 1100); }
+  const db = d.dashboard;
+  if (db) {
+    document.getElementById("d-top").textContent = db.top_products[0].name + " (" + inr(db.top_products[0].revenue_inr) + ")";
+    document.getElementById("dash-kpis").innerHTML = [["Revenue", inr(db.revenue_inr)], ["Orders", db.orders], ["Units sold", db.units_sold], ["Avg order", inr(db.avg_order_inr)]].map(x => `<div class="card"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join("");
+    const mkBars = (el, rows) => { const m = Math.max(...rows.map(r => r.revenue_inr));
+      document.getElementById(el).innerHTML = rows.map(r => `<div style="display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;margin:6px 0"><span>${r.name}</span><div class="bar"><div class="fill" style="width:${Math.round(r.revenue_inr/m*100)}%"></div></div><b>${inr(r.revenue_inr)}</b></div>`).join(""); };
+    mkBars("dash-products", db.top_products); mkBars("dash-cities", db.revenue_by_city);
+  }
+});
+</script>
+</body>
+</html>

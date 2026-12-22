@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 150" font-family="Inter,system-ui,sans-serif">
+<rect width="920" height="150" fill="#16283d"/>
+<g font-size="15" font-weight="700" fill="#f4efe4">
+<text x="40" y="62">Source orders</text><text x="275" y="62">CDC feed</text>
+<text x="510" y="62">Micro-batch</text><text x="735" y="62">Target table</text></g>
+<g font-size="12" fill="#c8d3df">
+<text x="40" y="84">create / update / delete</text><text x="275" y="84">events in LSN order</text>
+<text x="510" y="84">every few minutes</text><text x="735" y="84">fresh in ~3 minutes</text></g>
+<g stroke="#e4572e" stroke-width="3" stroke-dasharray="7 6">
+<line x1="185" y1="70" x2="260" y2="70"><animate attributeName="stroke-dashoffset" from="26" to="0" dur="1s" repeatCount="indefinite"/></line>
+<line x1="400" y1="70" x2="495" y2="70"><animate attributeName="stroke-dashoffset" from="26" to="0" dur="1s" repeatCount="indefinite"/></line>
+<line x1="650" y1="70" x2="720" y2="70"><animate attributeName="stroke-dashoffset" from="26" to="0" dur="1s" repeatCount="indefinite"/></line></g>
+<g fill="#f2a541">
+<circle r="6" cy="70"><animate attributeName="cx" values="190;255" dur="1.6s" repeatCount="indefinite"/></circle>
+<circle r="6" cy="70"><animate attributeName="cx" values="405;490" dur="1.6s" begin="0.5s" repeatCount="indefinite"/></circle>
+<circle r="6" cy="70"><animate attributeName="cx" values="655;715" dur="1.6s" begin="1s" repeatCount="indefinite"/></circle></g>
+<text x="40" y="125" font-size="13" fill="#f2a541">93 change events · 10 micro-batches · 57 live orders · replay applies 0 (idempotent)</text>
+</svg>
